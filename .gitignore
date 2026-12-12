@@ -1,0 +1,11 @@
+# Thư viện cài bằng npm
+node_modules/
+
+# Biến môi trường / secret
+.env
+
+# Báo cáo test coverage
+coverage/
+
+# File build của client (Vite)
+dist/
