@@ -17,5 +17,14 @@ app.use((req, res) => {
   });
 });
 
+// Xử lý lỗi chung: route nào gọi next(err) sẽ tới đây (Buổi 13)
+app.use((err, req, res, next) => {
+  console.error(err);
+  res.status(err.status || 500).json({
+    success: false,
+    error: err.message || 'Lỗi server',
+  });
+});
+
 // Không gọi app.listen ở đây để Supertest import được (Buổi 25)
 module.exports = app;
