@@ -1,6 +1,7 @@
 const express = require('express');
 const cors = require('cors');
 const healthRouter = require('./routes/health');
+const cardsRouter = require('./routes/cards');
 
 const app = express();
 
@@ -8,6 +9,7 @@ app.use(cors());
 app.use(express.json());
 
 app.use('/api/v1/health', healthRouter);
+app.use('/api/v1/cards', cardsRouter);
 
 // 404 cho mọi route không tồn tại
 app.use((req, res) => {
@@ -19,10 +21,13 @@ app.use((req, res) => {
 
 // Xử lý lỗi chung: route nào gọi next(err) sẽ tới đây (Buổi 13)
 app.use((err, req, res, next) => {
-  console.error(err);
-  res.status(err.status || 500).json({
+  const status = err.status || 500;
+  // Chỉ in lỗi 500 ra console; lỗi 4xx là do client gửi sai
+  if (status >= 500) console.error(err);
+  res.status(status).json({
     success: false,
-    error: err.message || 'Lỗi server',
+    // Không lộ chi tiết lỗi DB ra ngoài khi là lỗi 500
+    error: status >= 500 ? 'Lỗi server' : err.message,
   });
 });
 
