@@ -1,26 +1,13 @@
 const express = require('express');
 const pool = require('../db');
 const createError = require('../utils/createError');
+const toCard = require('../utils/toCard');
+const { requireAuth, requireOwner } = require('../middleware/auth');
 
 const router = express.Router();
 
-// Step 3 chưa có đăng nhập, nên tạm dùng user demo (id = 1).
-// Step 4 (JWT) sẽ thay bằng req.user.id từ requireAuth.
-const DEMO_USER_ID = 1;
-
-// answers lưu trong DB dạng chuỗi JSON: '["map","filter"]'
-// Hàm này đổi 1 dòng DB thành object gửi cho client
-function toCard(row) {
-  return {
-    id: row.id,
-    title: row.title,
-    session: row.session,
-    code: row.code,
-    answers: JSON.parse(row.answers),
-    explanation: row.explanation,
-    createdAt: row.created_at,
-  };
-}
+// Mọi route thẻ đều cần đăng nhập (Step 4). Sau dòng này luôn có req.user
+router.use(requireAuth);
 
 // Kiểm tra dữ liệu gửi lên. Trả về câu lỗi, hoặc null nếu hợp lệ
 function validateCard(body) {
@@ -59,19 +46,10 @@ function validateCard(body) {
   return null;
 }
 
-// Đổi :id trên URL thành số; sai định dạng thì báo 400
-function parseId(value) {
-  const id = Number(value);
-  if (!Number.isInteger(id) || id < 1) {
-    throw createError(400, 'id không hợp lệ');
-  }
-  return id;
-}
-
 // GET /api/v1/cards?session=5 — lấy danh sách thẻ (lọc theo buổi nếu có)
 router.get('/', async (req, res, next) => {
   try {
-    const params = [DEMO_USER_ID];
+    const params = [req.user.id];
     let sql = 'SELECT * FROM cards WHERE user_id = $1';
 
     if (req.query.session !== undefined) {
@@ -92,20 +70,9 @@ router.get('/', async (req, res, next) => {
 });
 
 // GET /api/v1/cards/:id — lấy 1 thẻ
-router.get('/:id', async (req, res, next) => {
-  try {
-    const id = parseId(req.params.id);
-    const result = await pool.query(
-      'SELECT * FROM cards WHERE id = $1 AND user_id = $2',
-      [id, DEMO_USER_ID]
-    );
-    if (result.rows.length === 0) {
-      throw createError(404, 'Không tìm thấy thẻ');
-    }
-    res.json({ success: true, data: toCard(result.rows[0]) });
-  } catch (err) {
-    next(err);
-  }
+// requireOwner đã tìm thẻ và kiểm tra quyền, nên chỉ cần trả req.card
+router.get('/:id', requireOwner, (req, res) => {
+  res.json({ success: true, data: toCard(req.card) });
 });
 
 // POST /api/v1/cards — tạo thẻ mới
@@ -120,7 +87,7 @@ router.post('/', async (req, res, next) => {
        VALUES ($1, $2, $3, $4, $5, $6)
        RETURNING *`,
       [
-        DEMO_USER_ID,
+        req.user.id,
         title.trim(),
         session ?? null,
         code,
@@ -135,9 +102,8 @@ router.post('/', async (req, res, next) => {
 });
 
 // PUT /api/v1/cards/:id — sửa toàn bộ thẻ
-router.put('/:id', async (req, res, next) => {
+router.put('/:id', requireOwner, async (req, res, next) => {
   try {
-    const id = parseId(req.params.id);
     const error = validateCard(req.body || {});
     if (error) throw createError(400, error);
 
@@ -145,7 +111,7 @@ router.put('/:id', async (req, res, next) => {
     const result = await pool.query(
       `UPDATE cards
        SET title = $1, session = $2, code = $3, answers = $4, explanation = $5
-       WHERE id = $6 AND user_id = $7
+       WHERE id = $6
        RETURNING *`,
       [
         title.trim(),
@@ -153,13 +119,9 @@ router.put('/:id', async (req, res, next) => {
         code,
         JSON.stringify(answers),
         explanation ?? null,
-        id,
-        DEMO_USER_ID,
+        req.card.id,
       ]
     );
-    if (result.rows.length === 0) {
-      throw createError(404, 'Không tìm thấy thẻ');
-    }
     res.json({ success: true, data: toCard(result.rows[0]) });
   } catch (err) {
     next(err);
@@ -167,16 +129,11 @@ router.put('/:id', async (req, res, next) => {
 });
 
 // DELETE /api/v1/cards/:id — xoá thẻ (progress của thẻ tự xoá nhờ ON DELETE CASCADE)
-router.delete('/:id', async (req, res, next) => {
+router.delete('/:id', requireOwner, async (req, res, next) => {
   try {
-    const id = parseId(req.params.id);
-    const result = await pool.query(
-      'DELETE FROM cards WHERE id = $1 AND user_id = $2 RETURNING id',
-      [id, DEMO_USER_ID]
-    );
-    if (result.rows.length === 0) {
-      throw createError(404, 'Không tìm thấy thẻ');
-    }
+    const result = await pool.query('DELETE FROM cards WHERE id = $1 RETURNING id', [
+      req.card.id,
+    ]);
     res.json({ success: true, data: { id: result.rows[0].id } });
   } catch (err) {
     next(err);

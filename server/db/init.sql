@@ -1,3 +1,4 @@
+DROP TABLE IF EXISTS reviews;
 DROP TABLE IF EXISTS progress;
 DROP TABLE IF EXISTS cards;
 DROP TABLE IF EXISTS users;
@@ -28,4 +29,14 @@ CREATE TABLE progress (
   due_date DATE NOT NULL DEFAULT CURRENT_DATE,
   seen INTEGER NOT NULL DEFAULT 0,
   UNIQUE (user_id, card_id)
+);
+
+-- Step 5: mỗi lần trả lời 1 thẻ ghi 1 dòng (Step 6 dùng để tính XP và chuỗi ngày học)
+CREATE TABLE reviews (
+  id SERIAL PRIMARY KEY,
+  user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  card_id INTEGER NOT NULL REFERENCES cards(id) ON DELETE CASCADE,
+  correct BOOLEAN NOT NULL,
+  xp INTEGER NOT NULL,
+  reviewed_at TIMESTAMP DEFAULT NOW()
 );

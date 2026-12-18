@@ -1,7 +1,8 @@
--- Dữ liệu mẫu cho Step 3 (chạy SAU init.sql)
--- User demo id = 1: route cards tạm dùng user này cho tới khi có đăng nhập (Step 4)
+-- Dữ liệu mẫu (chạy SAU init.sql)
+-- User demo: demo@coderecall.dev / mật khẩu demo1234
+-- password_hash là bcrypt của "demo1234" (Step 4)
 INSERT INTO users (email, password_hash)
-VALUES ('demo@coderecall.dev', 'chua-co-mat-khau');
+VALUES ('demo@coderecall.dev', '$2b$10$KhJLJ18nSmkZ1gdynGoe.OA8gbyNI0BX6Iwy0nRWtZaLMwE/7agaG');
 
 INSERT INTO cards (user_id, title, session, code, answers, explanation) VALUES
 (1, 'Promise với async/await', 1,
