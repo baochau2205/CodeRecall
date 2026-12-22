@@ -1,27 +1,38 @@
-import { useState } from 'react';
+import { BrowserRouter, Navigate, Route, Routes, useNavigate } from 'react-router';
+import { Layout } from './components/Layout';
 import { useAuth } from './context/useAuth';
-import { HomePage } from './pages/HomePage';
 import { LoginPage } from './pages/LoginPage';
 import { RegisterPage } from './pages/RegisterPage';
+import { TodayPage } from './pages/TodayPage';
 
-// Step 7 chưa có React Router: dùng state để đổi giữa Đăng nhập / Đăng ký.
-// Step 8 sẽ thay bằng <Routes> và <RequireAuth>
-function App() {
-  const { user, loading } = useAuth();
-  const [mode, setMode] = useState<'login' | 'register'>('login');
+// Trang đăng nhập / đăng ký: đã đăng nhập rồi thì về trang chủ
+function Guest({ page }: { page: 'login' | 'register' }) {
+  const { user } = useAuth();
+  const navigate = useNavigate();
+  if (user) return <Navigate to="/" replace />;
 
-  if (loading) {
-    return <p className="center muted">Đang tải...</p>;
-  }
-
-  if (user) {
-    return <HomePage />;
-  }
-
-  return mode === 'login' ? (
-    <LoginPage onSwitch={() => setMode('register')} />
+  return page === 'login' ? (
+    <LoginPage onSwitch={() => navigate('/register')} />
   ) : (
-    <RegisterPage onSwitch={() => setMode('login')} />
+    <RegisterPage onSwitch={() => navigate('/login')} />
+  );
+}
+
+function App() {
+  const { loading } = useAuth();
+  if (loading) return <p className="center muted">Đang tải...</p>;
+
+  return (
+    <BrowserRouter>
+      <Routes>
+        <Route path="/login" element={<Guest page="login" />} />
+        <Route path="/register" element={<Guest page="register" />} />
+        <Route element={<Layout />}>
+          <Route index element={<TodayPage />} />
+          <Route path="*" element={<h1>Không tìm thấy trang</h1>} />
+        </Route>
+      </Routes>
+    </BrowserRouter>
   );
 }
 
