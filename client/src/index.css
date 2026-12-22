@@ -204,3 +204,5 @@ input.wrong { border-color: var(--danger); }
 .ok-text { color: #5fd38d; }
 select, textarea { font: inherit; color: var(--text); background: var(--bg); border: 1px solid var(--border); border-radius: 8px; padding: 10px 12px; }
 textarea { font-family: var(--mono); resize: vertical; }
+.bar-row { display: grid; grid-template-columns: 60px 1fr 32px; align-items: center; gap: 10px; }
+.bar-row meter { width: 100%; }
