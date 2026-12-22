@@ -1,6 +1,7 @@
 import { BrowserRouter, Navigate, Route, Routes, useNavigate } from 'react-router';
 import { Layout } from './components/Layout';
 import { useAuth } from './context/useAuth';
+import { CardFormPage } from './pages/CardFormPage';
 import { CardsPage } from './pages/CardsPage';
 import { LoginPage } from './pages/LoginPage';
 import { RegisterPage } from './pages/RegisterPage';
@@ -31,6 +32,8 @@ function App() {
         <Route element={<Layout />}>
           <Route index element={<TodayPage />} />
           <Route path="cards" element={<CardsPage />} />
+          <Route path="cards/new" element={<CardFormPage />} />
+          <Route path="cards/:id/edit" element={<CardFormPage />} />
           <Route path="*" element={<h1>Không tìm thấy trang</h1>} />
         </Route>
       </Routes>
