@@ -4,7 +4,12 @@
 
 **Công nghệ:** React + TypeScript (Vite), Node.js + Express, PostgreSQL, JWT + bcrypt, Jest + Supertest
 
-🚧 Đang xây dựng
+## Tính năng
+
+- Đăng ký / đăng nhập bằng JWT, mật khẩu băm bcrypt
+- Ôn thẻ điền chỗ trống theo lịch ngắt quãng, chấm ngay trên server
+- Thêm, sửa, xoá, lọc thẻ theo buổi
+- Thống kê XP, level, chuỗi ngày học, số thẻ theo hộp
 
 ## Chạy server
 
