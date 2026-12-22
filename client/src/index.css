@@ -202,3 +202,5 @@ input.blank { font-family: var(--mono); padding: 2px 6px; }
 input.ok { border-color: #5fd38d; }
 input.wrong { border-color: var(--danger); }
 .ok-text { color: #5fd38d; }
+select, textarea { font: inherit; color: var(--text); background: var(--bg); border: 1px solid var(--border); border-radius: 8px; padding: 10px 12px; }
+textarea { font-family: var(--mono); resize: vertical; }
